@@ -169,3 +169,30 @@ class TestAgentCreator(unittest.TestCase):
         self.assertEqual(agents[0].Country, "Argentina")
         self.assertEqual(agents[0].geometry, Point(-58.66, -34.58))
         self.assertEqual(agents[0].crs, gdf.crs)
+
+    def test_from_GeoDataFrame_does_not_modify_input_crs(self):
+        original_geometry = Point(77, 8.5)
+        gdf = gpd.GeoDataFrame(
+            geometry=[original_geometry],
+            crs="EPSG:4326",
+        )
+
+        agents = self.agent_creator_with_crs.from_GeoDataFrame(gdf)
+
+        self.assertEqual(gdf.crs, "EPSG:4326")
+        self.assertEqual(gdf.geometry.iloc[0], original_geometry)
+        self.assertEqual(agents[0].crs, "EPSG:3857")
+        self.assertNotEqual(agents[0].geometry, original_geometry)
+
+    def test_from_GeoDataFrame_without_crs_does_not_modify_input(self):
+        original_geometry = Point(77, 8.5)
+        gdf = gpd.GeoDataFrame(
+            geometry=[original_geometry],
+        )
+
+        agents = self.agent_creator_with_crs.from_GeoDataFrame(gdf)
+
+        self.assertIsNone(gdf.crs)
+        self.assertEqual(gdf.geometry.iloc[0], original_geometry)
+        self.assertEqual(agents[0].crs, "EPSG:3857")
+        self.assertEqual(agents[0].geometry, original_geometry)
